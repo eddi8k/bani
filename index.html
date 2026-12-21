@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bani">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Bani</title>
+<style>
+:root{--bg:#fff;--fg:#000;--mut:#767676;--line:#e6e6e6;--soft:#f3f3f3;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#fff;--mut:#8e8e8e;--line:#2a2a2a;--soft:#161616}}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:28px;margin:8px 0 16px}
+h2{font-size:13px;font-weight:600;color:var(--mut);margin:24px 0 6px}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0}
+button{cursor:pointer}
+input{background:var(--soft);border-radius:10px;padding:12px;width:100%;font-size:16px;-webkit-appearance:none;appearance:none;min-height:46px}
+input[type=date]{display:block;text-align:left}
+input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;width:22px;height:22px;min-height:0;padding:0;flex:none;accent-color:var(--fg)}
+input:focus,button:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+.big{font-size:40px;font-weight:700;letter-spacing:-.5px}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.box{background:var(--soft);border-radius:12px;padding:12px}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}
+.mnav{margin:24px 0 4px;font-weight:600}
+.mnav button{font-size:26px;padding:0 12px}
+.btn{display:block;width:100%;background:var(--fg);color:var(--bg);border-radius:12px;padding:14px;font-weight:600;margin-top:8px}
+.btn2{display:block;width:100%;background:var(--soft);border-radius:12px;padding:14px;margin-top:8px}
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:3px}
+.seg button{flex:1;padding:9px 4px;border-radius:8px;color:var(--mut)}
+.seg .on{background:var(--bg);color:var(--fg);font-weight:600}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.chips button{white-space:nowrap;border:1px solid var(--line);border-radius:16px;padding:6px 12px;font-size:14px}
+.chips .on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--fg)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:16px 0;color:var(--mut);font-size:14px}
+nav .on{color:var(--fg);font-weight:600}
+#add{position:fixed;right:20px;bottom:calc(76px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--fg);color:var(--bg);font-size:32px;line-height:1}
+#sheet{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;padding-top:env(safe-area-inset-top)}
+#f{max-width:560px;margin:0 auto;padding:16px;display:grid;gap:12px}
+.amt{font-size:36px;font-weight:700;text-align:center;background:none}
+.chk{display:flex;align-items:center;gap:12px;flex:1}
+.done{text-decoration:line-through;color:var(--mut)}
+label.sm{display:grid;gap:4px}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+ <div class="mut sm" style="margin-top:8px">Sold total</div>
+ <div class="big" id="total"></div>
+ <div class="two"><div class="box"><div class="mut sm">Cash</div><b id="cash"></b></div><div class="box"><div class="mut sm">Card</div><b id="card"></b></div></div>
+ <div class="row mnav"><button class="mp" aria-label="Luna anterioară">‹</button><span class="ml"></span><button class="mn" aria-label="Luna următoare">›</button></div>
+ <div id="list"></div>
+</section>
+<section id="sum" hidden>
+ <h1>Rezumat</h1>
+ <div class="row mnav" style="margin-top:0"><button class="mp" aria-label="Luna anterioară">‹</button><span class="ml"></span><button class="mn" aria-label="Luna următoare">›</button></div>
+ <div id="sumBody"></div>
+</section>
+<section id="tips" hidden>
+ <h1>Sfaturi</h1>
+ <div id="advice"></div>
+ <h2>Checklist pentru luna asta</h2>
+ <div id="todo"></div>
+ <form id="tf" class="row" style="margin-top:12px"><input id="ti" placeholder="Adaugă un obiectiv" autocomplete="off"><button class="btn" style="width:auto;margin:0;padding:12px 16px">Adaugă</button></form>
+ <p class="mut sm" style="margin-top:16px">Bifele se resetează la începutul fiecărei luni. Sfaturile sunt reguli generale, nu consultanță financiară.</p>
+</section>
+<section id="set" hidden>
+ <h1>Setări</h1>
+ <h2>Sold de pornire</h2>
+ <p class="mut sm">Câți bani aveai când ai început să folosești aplicația.</p>
+ <div class="two"><label class="sm">Cash<input id="sc" inputmode="decimal" placeholder="0"></label><label class="sm">Card<input id="sk" inputmode="decimal" placeholder="0"></label></div>
+ <h2>Backup</h2>
+ <p class="mut sm" id="lb"></p>
+ <button class="btn" id="ej">Exportă backup</button>
+ <button class="btn2" id="ec">Exportă tabel (CSV)</button>
+ <button class="btn2" id="ib">Importă backup</button>
+ <input type="file" id="imp" accept=".json,application/json" hidden>
+ <h2>Date</h2>
+ <button class="btn2" id="wipe">Șterge toate datele</button>
+</section>
+</main>
+<button id="add" aria-label="Adaugă tranzacție">+</button>
+<nav><button data-t="home" class="on">Acasă</button><button data-t="sum">Rezumat</button><button data-t="tips">Sfaturi</button><button data-t="set">Setări</button></nav>
+<div id="sheet" hidden>
+<form id="f">
+ <div class="row"><button type="button" id="cancel">Anulează</button><b id="ft"></b><button id="save"><b>Salvează</b></button></div>
+ <div class="seg" id="fty"><button type="button" data-v="exp">Cheltuială</button><button type="button" data-v="inc">Venit</button><button type="button" data-v="tr">Transfer</button></div>
+ <input id="fa" class="amt" inputmode="decimal" placeholder="0 lei" autocomplete="off">
+ <div class="seg" id="fm"><button type="button" data-v="cash">Cash</button><button type="button" data-v="card">Card</button></div>
+ <div id="fcw"><div class="chips" id="fch"></div><input id="fc" placeholder="Categorie" autocomplete="off"></div>
+ <input id="fd" type="date">
+ <input id="fn" placeholder="Notă (opțional)" autocomplete="off">
+ <button type="button" class="btn2" id="del">Șterge tranzacția</button>
+</form>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const dbp=new Promise((ok,no)=>{const r=indexedDB.open('bani',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const get=k=>dbp.then(d=>new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result)}));
+const put=(k,v)=>dbp.then(d=>new Promise((ok,no)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)}));
+const EXP=['Mâncare','Transport','Cumpărături','Facturi','Distracție','Sală','Facultate','Sănătate','Altele'],INC=['Meditații','Bursă','Cadou','Salariu','Altele'];
+const TODO=['Pune deoparte 10% din fiecare venit','Notează cheltuielile cash în aceeași zi','Uită-te pe rezumat la final de lună','Exportă un backup'];
+const todo0=()=>TODO.map((text,i)=>({id:'d'+i,text,done:''}));
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),ym=d=>ymd(d).slice(0,7);
+const addM=(m,k)=>{const[y,o]=m.split('-').map(Number);return ym(new Date(y,o-1+k,1))};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const mName=m=>cap(new Date(m+'-01T12:00').toLocaleDateString('ro-RO',{month:'long',year:'numeric'}));
+const dName=d=>cap(new Date(d+'T12:00').toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long'}));
+const f0=new Intl.NumberFormat('ro-RO'),f2=new Intl.NumberFormat('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:2});
+const lei=b=>(b<0?'−':'')+(b%100?f2:f0).format(Math.abs(b)/100)+' lei';
+const num=s=>{const x=parseFloat(String(s).replace(/\s/g,'').replace(',','.'));return isFinite(x)?Math.round(x*100):NaN};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+let S={tx:[],set:{cash:0,card:0},todo:[]},cur=ym(new Date()),edit=null,F={};
+
+function bal(){const b={cash:S.set.cash||0,card:S.set.card||0};for(const t of S.tx){if(t.type==='inc')b[t.met]+=t.amt;else if(t.type==='exp')b[t.met]-=t.amt;else{b[t.met]-=t.amt;b[t.met==='cash'?'card':'cash']+=t.amt}}return b}
+function stats(m){const r={inc:0,exp:0,cats:{},met:{cash:0,card:0}};for(const t of S.tx)if(t.date.startsWith(m)){if(t.type==='inc')r.inc+=t.amt;if(t.type==='exp'){r.exp+=t.amt;r.cats[t.cat]=(r.cats[t.cat]||0)+t.amt;r.met[t.met]+=t.amt}}return r}
+
+function renderHome(){
+ const b=bal();$('#total').textContent=lei(b.cash+b.card);$('#cash').textContent=lei(b.cash);$('#card').textContent=lei(b.card);
+ const tx=S.tx.filter(t=>t.date.startsWith(cur)).sort((a,c)=>c.date.localeCompare(a.date)||c.ts-a.ts);
+ if(!tx.length){$('#list').innerHTML='<p class="mut" style="padding:24px 0">Nicio tranzacție în luna asta. Apasă + ca să adaugi una.</p>';return}
+ let h='',day='';
+ for(const t of tx){
+  if(t.date!==day){day=t.date;h+=`<h2>${dName(day)}</h2>`}
+  const tr=t.type==='tr',title=tr?(t.met==='card'?'Card → Cash':'Cash → Card'):esc(t.cat);
+  h+=`<div class="row item" data-id="${t.id}"><div><div>${title}</div><div class="mut sm">${tr?'Transfer':t.met==='cash'?'Cash':'Card'}${t.note?', '+esc(t.note):''}</div></div><div${tr?' class="mut"':''}>${t.type==='inc'?'+':t.type==='exp'?'−':''}${lei(t.amt)}</div></div>`}
+ $('#list').innerHTML=h}
+
+function renderSum(){
+ const r=stats(cur),net=r.inc-r.exp,cats=Object.entries(r.cats).sort((a,c)=>c[1]-a[1]);
+ let h=`<div class="two"><div class="box"><div class="mut sm">Venituri</div><b>+${lei(r.inc)}</b></div><div class="box"><div class="mut sm">Cheltuieli</div><b>−${lei(r.exp)}</b></div></div>
+ <div class="box" style="margin-top:8px"><div class="mut sm">Rămas</div><b>${lei(net)}</b>${r.inc?` <span class="mut sm">${Math.round(net/r.inc*100)}% din venituri</span>`:''}</div><h2>Cheltuieli pe categorii</h2>`;
+ h+=cats.length?cats.map(([c,v])=>`<div style="margin:10px 0"><div class="row"><span>${esc(c)}</span><span>${lei(v)} <span class="mut sm">${Math.round(v/r.exp*100)}%</span></span></div><div class="bar"><i style="width:${v/cats[0][1]*100}%"></i></div></div>`).join(''):'<p class="mut">Nicio cheltuială.</p>';
+ h+=`<h2>Plătit cash / card</h2><div class="row"><span>Cash</span><span>${lei(r.met.cash)}</span></div><div class="row" style="margin-top:6px"><span>Card</span><span>${lei(r.met.card)}</span></div><h2>Ultimele 6 luni</h2>`;
+ for(let i=0;i<6;i++){const m=addM(cur,-i),s=stats(m);h+=`<div class="row" style="padding:6px 0"><span>${mName(m)}</span><span class="sm">+${lei(s.inc)} <span class="mut">/</span> −${lei(s.exp)}</span></div>`}
+ $('#sumBody').innerHTML=h}
+
+function renderTips(){
+ const m=ym(new Date()),r=stats(m),p=stats(addM(m,-1)),b=bal(),tot=b.cash+b.card,net=r.inc-r.exp,a=[];
+ if(r.inc){
+  a.push(net>=0?`Luna asta ți-au rămas ${lei(net)} din ${lei(r.inc)} primiți (${Math.round(net/r.inc*100)}%).`:`Luna asta ai cheltuit cu ${lei(-net)} mai mult decât ai primit.`);
+  a.push(`Pune deoparte 10–20% din ce primești. Pentru luna asta înseamnă între ${lei(Math.round(r.inc*.1))} și ${lei(Math.round(r.inc*.2))}.`)}
+ else a.push('N-ai trecut încă venituri luna asta. Când le adaugi, îți calculez cât să pui deoparte.');
+ const top=Object.entries(r.cats).sort((x,y)=>y[1]-x[1])[0];
+ if(top)a.push(`Pe ce cheltui cel mai mult luna asta: ${esc(top[0])}, ${lei(top[1])} (${Math.round(top[1]/r.exp*100)}% din cheltuieli).`);
+ if(p.exp)a.push(`Luna trecută ai cheltuit ${lei(p.exp)} în total. Luna asta ești la ${lei(r.exp)}.`);
+ const prev=[1,2,3].map(i=>stats(addM(m,-i)).exp).filter(Boolean),avg=prev.length?Math.round(prev.reduce((x,y)=>x+y)/prev.length):0;
+ a.push(avg?`Fond de urgență: cheltuiești în medie ${lei(avg)} pe lună, deci o rezervă de 3–6 luni înseamnă ${lei(avg*3)}–${lei(avg*6)}. Acum ai în total ${lei(tot)}.`:'Fond de urgență: o rezervă pentru 3–6 luni de cheltuieli. După prima lună întreagă îți calculez suma.');
+ a.push(avg&&tot>=avg*3?'Ai deja o rezervă de cel puțin 3 luni. Banii de care nu ai nevoie câțiva ani pot fi investiți, dar informează-te înainte și nu investi bani de care ai nevoie curând.':'Investițiile au sens după ce ai fondul de urgență. Până atunci, important e să pui deoparte constant.');
+ const lb=S.set.lastBackup,days=lb?Math.floor((Date.now()-new Date(lb+'T12:00'))/864e5):null;
+ if(S.tx.length&&(days===null||days>30))a.push(days===null?'N-ai făcut încă niciun backup. Setări → Exportă backup.':`Ultimul backup e de acum ${days} zile. Setări → Exportă backup.`);
+ $('#advice').innerHTML=a.map(x=>`<div class="item">${x}</div>`).join('')}
+
+function renderTodo(){const m=ym(new Date());$('#todo').innerHTML=S.todo.map(t=>`<div class="row item"><label class="chk"><input type="checkbox" data-id="${t.id}"${t.done===m?' checked':''}><span${t.done===m?' class="done"':''}>${esc(t.text)}</span></label><button class="mut" data-del="${t.id}" aria-label="Șterge obiectivul">✕</button></div>`).join('')}
+
+function renderSet(){
+ const a=document.activeElement,v=x=>x?String(x/100).replace('.',','):'';
+ if(a!==$('#sc'))$('#sc').value=v(S.set.cash);if(a!==$('#sk'))$('#sk').value=v(S.set.card);
+ $('#lb').textContent='Datele stau doar pe telefon. Exportă un backup măcar o dată pe lună și păstrează fișierul pe laptop sau în cloud. '+(S.set.lastBackup?'Ultimul backup: '+dName(S.set.lastBackup)+'.':'Încă n-ai făcut niciun backup.')}
+
+function render(){$$('.ml').forEach(e=>e.textContent=mName(cur));renderHome();renderSum();renderTips();renderTodo();renderSet()}
+
+function syncF(){
+ $$('#fty button').forEach(b=>b.classList.toggle('on',b.dataset.v===F.type));$$('#fm button').forEach(b=>b.classList.toggle('on',b.dataset.v===F.met));
+ const tr=F.type==='tr';$('#fm [data-v=cash]').textContent=tr?'Cash → Card':'Cash';$('#fm [data-v=card]').textContent=tr?'Card → Cash':'Card';$('#fcw').hidden=tr;
+ const list=[...new Set([...(F.type==='inc'?INC:EXP),...S.tx.filter(t=>t.type===F.type).map(t=>t.cat)])],c=$('#fc').value.trim();
+ $('#fch').innerHTML=list.map(x=>`<button type="button"${x===c?' class="on"':''}>${esc(x)}</button>`).join('')}
+function openF(t){
+ edit=t||null;F={type:t?.type||'exp',met:t?.met||'card'};
+ $('#ft').textContent=t?'Editează':'Adaugă';$('#fa').value=t?String(t.amt/100).replace('.',','):'';$('#fc').value=t?.cat||'';$('#fd').value=t?.date||ymd(new Date());$('#fn').value=t?.note||'';$('#del').hidden=!t;
+ syncF();$('#sheet').hidden=false;if(!t)$('#fa').focus()}
+function closeF(){$('#sheet').hidden=true;document.activeElement?.blur()}
+
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('main>section').forEach(s=>s.hidden=s.id!==b.dataset.t);$('#add').hidden=!['home','sum'].includes(b.dataset.t);scrollTo(0,0)};
+$$('.mp').forEach(b=>b.onclick=()=>{cur=addM(cur,-1);render()});
+$$('.mn').forEach(b=>b.onclick=()=>{cur=addM(cur,1);render()});
+$('#list').onclick=e=>{const r=e.target.closest('[data-id]');if(r)openF(S.tx.find(t=>t.id===r.dataset.id))};
+$('#add').onclick=()=>openF();
+$('#fty').onclick=e=>{const v=e.target.dataset.v;if(v&&v!==F.type){F.type=v;$('#fc').value='';syncF()}};
+$('#fm').onclick=e=>{const v=e.target.dataset.v;if(v){F.met=v;syncF()}};
+$('#fch').onclick=e=>{if(e.target.tagName==='BUTTON'){$('#fc').value=e.target.textContent;syncF()}};
+$('#fc').oninput=syncF;
+$('#cancel').onclick=closeF;
+$('#del').onclick=async()=>{if(!confirm('Ștergi tranzacția?'))return;S.tx=S.tx.filter(t=>t.id!==edit.id);await put('tx',S.tx);closeF();render()};
+$('#f').onsubmit=async e=>{
+ e.preventDefault();const amt=num($('#fa').value);if(!(amt>0))return alert('Scrie o sumă mai mare ca 0.');
+ const t={id:edit?.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:edit?.ts||Date.now(),type:F.type,amt,met:F.met,cat:F.type==='tr'?'Transfer':($('#fc').value.trim()||'Altele'),date:$('#fd').value||ymd(new Date()),note:$('#fn').value.trim()};
+ S.tx=S.tx.filter(x=>x.id!==t.id);S.tx.push(t);await put('tx',S.tx);cur=t.date.slice(0,7);closeF();render()};
+
+$('#todo').onchange=async e=>{const t=S.todo.find(x=>x.id===e.target.dataset.id);if(!t)return;t.done=e.target.checked?ym(new Date()):'';await put('todo',S.todo);renderTodo()};
+$('#todo').onclick=async e=>{const id=e.target.dataset.del;if(!id)return;S.todo=S.todo.filter(x=>x.id!==id);await put('todo',S.todo);renderTodo()};
+$('#tf').onsubmit=async e=>{e.preventDefault();const v=$('#ti').value.trim();if(!v)return;S.todo.push({id:Date.now().toString(36),text:v,done:''});$('#ti').value='';await put('todo',S.todo);renderTodo()};
+
+for(const[id,k]of[['#sc','cash'],['#sk','card']])$(id).onchange=async e=>{const v=num(e.target.value||0);if(isNaN(v))return alert('Scrie un număr.');S.set[k]=v;await put('set',S.set);render()};
+async function out(name,text,type){
+ const file=new File([text],name,{type});
+ if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return true}catch(e){if(e.name==='AbortError')return false}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return true}
+$('#ej').onclick=async()=>{if(await out(`bani-backup-${ymd(new Date())}.json`,JSON.stringify({app:'bani',v:1,tx:S.tx,set:S.set,todo:S.todo}),'application/json')){S.set.lastBackup=ymd(new Date());await put('set',S.set);render()}};
+$('#ec').onclick=()=>{
+ const q=s=>'"'+String(s).replace(/"/g,'""')+'"',T={exp:'cheltuială',inc:'venit',tr:'transfer'};
+ const rows=[['data','tip','suma','metoda','categorie','nota'],...[...S.tx].sort((a,c)=>a.date.localeCompare(c.date)).map(t=>[t.date,T[t.type],(t.amt/100).toFixed(2).replace('.',','),t.type==='tr'?(t.met==='card'?'card → cash':'cash → card'):t.met,t.cat,t.note])];
+ out(`bani-${ymd(new Date())}.csv`,'\ufeff'+rows.map(r=>r.map(q).join(';')).join('\n'),'text/csv')};
+$('#ib').onclick=()=>$('#imp').click();
+$('#imp').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;let d;
+ try{d=JSON.parse(await f.text());if(!Array.isArray(d.tx))throw 0}catch{return alert('Fișierul nu e un backup al aplicației.')}
+ if(!confirm(`Înlocuiești datele de acum cu backup-ul (${d.tx.length} tranzacții)?`))return;
+ S={tx:d.tx,set:d.set||{cash:0,card:0},todo:d.todo||todo0()};await Promise.all([put('tx',S.tx),put('set',S.set),put('todo',S.todo)]);render();alert('Backup importat.')};
+$('#wipe').onclick=async()=>{if(!confirm('Ștergi toate tranzacțiile, soldurile de pornire și checklist-ul? Nu se poate anula, așa că exportă un backup înainte.'))return;S={tx:[],set:{cash:0,card:0},todo:todo0()};await Promise.all([put('tx',S.tx),put('set',S.set),put('todo',S.todo)]);render()};
+
+(async()=>{const[t,s,o]=await Promise.all([get('tx'),get('set'),get('todo')]);S.tx=t||[];S.set=s||{cash:0,card:0};S.todo=o||todo0();render();navigator.storage?.persist?.()})();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
